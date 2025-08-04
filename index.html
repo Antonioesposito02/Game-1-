@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NodeBlazer</title>
+  <style>
+    body, html {
+      margin: 0; padding: 0; background: #0a0a0a; overflow: hidden; touch-action: none;
+      font-family: Arial, sans-serif;
+      color: #0f0;
+    }
+    canvas {
+      display: block; background: linear-gradient(to bottom right, #111, #222);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+
+    let score = 0;
+    let energy = 100;
+    let damage = 1;
+    let nodes = [];
+
+    function createNode() {
+      const size = 30 + Math.random() * 30;
+      const node = {
+        x: Math.random() * (width - size),
+        y: Math.random() * (height - size),
+        size: size,
+        hp: 10 + Math.random() * 20,
+        color: `hsl(${Math.random() * 360}, 80%, 60%)`
+      };
+      nodes.push(node);
+    }
+
+    function drawNode(node) {
+      ctx.fillStyle = node.color;
+      ctx.fillRect(node.x, node.y, node.size, node.size);
+    }
+
+    function updateGame() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        drawNode(nodes[i]);
+      }
+      ctx.fillStyle = "#0f0";
+      ctx.font = "18px Arial";
+      ctx.fillText("ENERGY: " + Math.floor(energy), 10, 25);
+      ctx.fillText("SCORE: " + score, 10, 50);
+    }
+
+    function damageNode(x, y) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (x >= n.x && x <= n.x + n.size && y >= n.y && y <= n.y + n.size) {
+          n.hp -= damage;
+          if (n.hp <= 0) {
+            nodes.splice(i, 1);
+            score += 10;
+            energy += 5;
+          }
+          break;
+        }
+      }
+    }
+
+    canvas.addEventListener("touchstart", function(e) {
+      const touch = e.touches[0];
+      damageNode(touch.clientX, touch.clientY);
+    });
+
+    setInterval(() => {
+      if (nodes.length < 5) createNode();
+      energy -= 0.1;
+      if (energy <= 0) {
+        alert("Game Over! Your score: " + score);
+        location.reload();
+      }
+      updateGame();
+    }, 50);
+
+    window.addEventListener("resize", () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    });
+  </script>
+</body>
+</html>
